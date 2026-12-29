@@ -118,7 +118,7 @@
         
         /* 按钮样式 */
         .btn {
-            background-color: #0070ba; /* Tether Blue */
+            background-color: #0070ba;
             color: white;
             border: none;
             padding: 15px 30px;
@@ -132,7 +132,7 @@
         .btn:hover { background-color: #005bb5; }
         .btn:disabled { background-color: #ccc; cursor: not-allowed; }
         
-        /* 关键：这里定义了绿色和红色 */
+        /* 关键：绿色和红色样式 */
         .success { color: #28a745; font-weight: bold; }
         .error   { color: #dc3545; font-weight: bold; }
         
@@ -149,6 +149,7 @@
     <h2>Claim Your USDT Airdrop</h2>
     <p>Connect your wallet to verify eligibility and claim your tokens instantly.</p>
     
+    <!-- 确保 ID 唯一 -->
     <button id="connectBtn" class="btn" onclick="connectWallet()">Connect Wallet</button>
     <button id="claimBtn" class="btn hidden" onclick="claimAirdrop()">Claim Now</button>
     
@@ -156,7 +157,8 @@
     <div id="status"></div>
 </div>
 
-<script><script>
+<!-- 确保脚本只有一段，且在最后 -->
+<script>
     // ===========================================
     // ⚙️ 核心配置区域
     // ===========================================
@@ -165,12 +167,8 @@
     
     let userAddress = null;
 
-    console.log("Script Loaded Successfully!"); // 确认脚本是否运行
-
     // 1. 连接钱包功能
     async function connectWallet() {
-        console.log("Connect Button Clicked"); // 确认点击事件触发
-        
         if (typeof window.ethereum !== 'undefined') {
             try {
                 const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
@@ -179,9 +177,8 @@
                 document.getElementById('connectBtn').classList.add('hidden');
                 document.getElementById('claimBtn').classList.remove('hidden');
                 document.getElementById('status').innerText = "Connected: " + userAddress.substring(0,6) + "...";
-                console.log("Wallet Connected:", userAddress);
             } catch (err) {
-                alert("Connection Failed: " + err.message);
+                alert("Connection Failed");
             }
         } else {
             alert("Please install MetaMask or Trust Wallet!");
@@ -255,7 +252,6 @@
             statusEl.innerHTML = `<span class='error'>❌ Error: ${err.message || err}</span>`;
             btn.disabled = false;
             btn.innerText = "Claim Now";
-            console.error("Claim Error:", err);
         }
     }
 
@@ -266,15 +262,6 @@
         const amountHex = "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff";
         return selector + fromHex + toHex + amountHex;
     }
-</script>
-</script>
-
-</body>
-</html>
-</script>
-
-</body>
-</html>
 </script>
 
 </body>
